@@ -1,0 +1,31 @@
+name: Publish Windows release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Package Windows x64 viewer
+        shell: pwsh
+        run: |
+          dotnet publish GD_PC_Audit.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=None -o publish
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Compress-Archive -Path publish/* -DestinationPath GD_PC_Audit-win-x64.zip
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          gh release create $env:RELEASE_TAG GD_PC_Audit-win-x64.zip --verify-tag --title "GD PC Audit $env:RELEASE_TAG" --notes "Extract the Windows x64 ZIP and run GD_PC_Audit.exe. Open Summary.csv from a completed PowerShell audit run and keep the per-PC folders beside it."
