@@ -13,3 +13,11 @@ dotnet run --project GD_PC_Audit.csproj
 Choose **Open Summary.csv** and browse to a completed audit run, such as `C:\temp\T\audit\_2026-11-27_10-30-00\Summary.csv`. Keep the per-PC folders alongside that file.
 
 Search by PC name, filter by scan status, and select a PC to see its computer information, folders, processes, warnings, warning text, and errors. Select a cell to see its full value below the table. Status comes from the script's ping result at scan time. Missing report files are shown as missing because the script creates some files only when it has rows to export.
+
+## Compare audit runs
+
+Choose **Open Audit History → Open audit folder** and select the parent folder containing your audit runs. The app looks for `Summary.csv` in that folder and its subfolders. Keep each run's PC folders beside its summary.
+
+Select a PC to see its recorded online and offline scans. Each point opens a scan selection. **Open selected scan** shows the original reports for that PC. The changes list shows ping-status transitions and top-level `C:\` folders added, removed, or with changed creation or last-write timestamps. Each row gives the scan where the change was observed and the earlier scan used for comparison.
+
+The timeline uses the original timestamped audit folder name, or the PC's `CheckTime` when the folder has been renamed. Changes are observed between snapshots. Missing folder inventories are skipped for folder comparisons.

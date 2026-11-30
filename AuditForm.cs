@@ -23,7 +23,29 @@ internal sealed class AuditForm : Form
 
         var open = new ToolStripButton("Open Summary.csv");
         open.Click += (_, _) => OpenReport();
-        var toolbar = new ToolStrip(open) { GripStyle = ToolStripGripStyle.Hidden };
+        var history = new ToolStripButton("Open Audit History");
+        history.Click += (_, _) =>
+        {
+            using var window = new HistoryForm();
+            window.ShowDialog(this);
+            if (window.SelectedSnapshot is { } scan)
+            {
+                report = scan.Report;
+                search.Text = "";
+                filter.SelectedIndex = 0;
+                ShowReport();
+                foreach (ListViewItem item in computers.Items)
+                {
+                    if (!string.Equals(item.Text, scan.Computer.Name, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    item.Selected = true;
+                    item.Focused = true;
+                    item.EnsureVisible();
+                    break;
+                }
+            }
+        };
+        var toolbar = new ToolStrip(open, history) { GripStyle = ToolStripGripStyle.Hidden };
         var footer = new StatusStrip();
         footer.Items.Add(status);
 
@@ -80,7 +102,12 @@ internal sealed class AuditForm : Form
             return;
         }
 
-        Text = $"GD PC Audit  |  {Path.GetFileName(report.DirectoryPath)}";
+        ShowReport();
+    }
+
+    private void ShowReport()
+    {
+        Text = $"GD PC Audit  |  {Path.GetFileName(report!.DirectoryPath)}";
         RefreshComputerList();
     }
 
