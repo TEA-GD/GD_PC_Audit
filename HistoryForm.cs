@@ -10,6 +10,12 @@ internal sealed class HistoryForm : Form
         Dock = DockStyle.Fill, AutoScroll = true, WrapContents = false, AccessibleName = "Chronological scan timeline"
     };
     private readonly Label selected = new() { Dock = DockStyle.Fill, AutoEllipsis = true };
+    private readonly TextBox scanUser = new() { Dock = DockStyle.Fill, ReadOnly = true, AccessibleName = "User at selected scan" };
+    private readonly TextBox recordedUsers = new()
+    {
+        Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical,
+        AccessibleName = "Users recorded across all loaded scans for this PC"
+    };
     private readonly Button openSnapshot = new() { Text = "Open selected scan", AutoSize = true, Enabled = false };
     private readonly ListView changes = new()
     {
@@ -52,12 +58,13 @@ internal sealed class HistoryForm : Form
         sidebar.Controls.Add(computers, 0, 1);
         split.Panel1.Controls.Add(sidebar);
 
-        var body = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6 };
+        var body = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 7 };
         body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         body.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
         body.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
         body.RowStyles.Add(new RowStyle(SizeType.Absolute, 106));
         body.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        body.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
         body.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
         body.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         heading.Font = new Font(Font.FontFamily, 16, FontStyle.Bold);
@@ -77,16 +84,33 @@ internal sealed class HistoryForm : Form
         selectionRow.Controls.Add(openSnapshot, 1, 0);
         body.Controls.Add(selectionRow, 0, 3);
 
+        var users = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2 };
+        users.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        users.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        users.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        users.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        users.Controls.Add(new Label
+        {
+            Text = "User at selected scan", AutoSize = true, Anchor = AnchorStyles.Left
+        }, 0, 0);
+        users.Controls.Add(scanUser, 1, 0);
+        users.Controls.Add(new Label
+        {
+            Text = "Users across loaded scans", AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Left
+        }, 0, 1);
+        users.Controls.Add(recordedUsers, 1, 1);
+        body.Controls.Add(users, 0, 4);
+
         body.Controls.Add(new Label
         {
             Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft,
             Text = "Observed changes  •  Select a row to jump to its scan"
-        }, 0, 4);
+        }, 0, 5);
         changes.Columns.Add("Observed at", 145);
         changes.Columns.Add("Compared with", 145);
         changes.Columns.Add("Change", 155);
         changes.Columns.Add("Details", 600);
-        body.Controls.Add(changes, 0, 5);
+        body.Controls.Add(changes, 0, 6);
         split.Panel2.Controls.Add(body);
 
         Controls.Add(split);
@@ -185,6 +209,8 @@ internal sealed class HistoryForm : Form
             timeline.Controls[0].Dispose();
         changes.Items.Clear();
         scanIndex = -1;
+        scanUser.Clear();
+        recordedUsers.Clear();
         openSnapshot.Enabled = false;
 
         if (history is null || computers.SelectedItem is not string name)
@@ -197,6 +223,8 @@ internal sealed class HistoryForm : Form
 
         var entries = history.Computers[name];
         scans = entries;
+        var accounts = AuditHistory.RecordedUsers(entries);
+        recordedUsers.Text = accounts.Length > 0 ? string.Join(Environment.NewLine, accounts) : "No user recorded";
         heading.Text = $"{name}  ·  {entries.Count:N0} scans";
         selected.Text = "Comparing folder inventories…";
 
@@ -257,6 +285,8 @@ internal sealed class HistoryForm : Form
         timeline.ScrollControlIntoView(point);
         var scan = scans[index];
         selected.Text = $"{scan.Time:yyyy-MM-dd HH:mm:ss}  ·  {scan.Computer.Status}  ·  {folderNotes[index]}";
+        var user = scan.Computer.RecordedUser;
+        scanUser.Text = user.Length > 0 ? user : "No user recorded for this scan";
         openSnapshot.Enabled = true;
     }
 

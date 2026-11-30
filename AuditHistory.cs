@@ -77,6 +77,13 @@ internal sealed class AuditHistory
             });
     }
 
+    public static string[] RecordedUsers(IEnumerable<ScanObservation> scans) =>
+        scans.Select(scan => scan.Computer.RecordedUser)
+            .Where(user => user.Length > 0)
+            .Distinct(Names)
+            .Order(Names)
+            .ToArray();
+
     public static (List<AuditChange> Changes, string[] FolderNotes) Compare(IReadOnlyList<ScanObservation> scans)
     {
         var changes = new List<AuditChange>();

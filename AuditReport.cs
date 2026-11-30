@@ -4,7 +4,12 @@ using Microsoft.VisualBasic.FileIO;
 
 namespace GdPcAudit;
 
-internal sealed record ComputerEntry(string Name, string Status, DataRow SummaryRow);
+internal sealed record ComputerEntry(string Name, string Status, DataRow SummaryRow)
+{
+    public string RecordedUser => SummaryRow.Table.Columns.Contains("ActiveUser")
+        ? Convert.ToString(SummaryRow["ActiveUser"])?.Trim() ?? ""
+        : "";
+}
 
 internal sealed class AuditReport
 {

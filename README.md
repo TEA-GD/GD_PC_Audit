@@ -21,3 +21,5 @@ Choose **Open Audit History → Open audit folder** and select the parent folder
 Select a PC to see its recorded online and offline scans. Each point opens a scan selection. **Open selected scan** shows the original reports for that PC. The changes list shows ping-status transitions and top-level `C:\` folders added, removed, or with changed creation or last-write timestamps. Each row gives the scan where the change was observed and the earlier scan used for comparison.
 
 The timeline uses the original timestamped audit folder name, or the PC's `CheckTime` when the folder has been renamed. Changes are observed between snapshots. Missing folder inventories are skipped for folder comparisons.
+
+**User at selected scan** shows the account from that scan's `ActiveUser` field. **Users across loaded scans** lists distinct accounts recorded for the PC across the loaded reports, preserving local and domain account prefixes. The original script captures the console user at scan time, so this history covers recorded snapshots.
