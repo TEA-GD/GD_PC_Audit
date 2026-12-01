@@ -26,6 +26,6 @@ The timeline uses the original timestamped audit folder name, or the PC's `Check
 
 ## Find where a process was running
 
-Open **Process Analyzer**, choose the parent audit folder, and enter a process name such as `notepad.exe` or `notepad`. Check the date boxes to limit the search. Results show the PC, scan time, recorded console user, PID, and executable path. Select a result to read the full command line and see the audit run it came from.
+Open **Process Analyzer**, choose the parent audit folder, and enter a process name such as `notepad.exe` or `notepad`. Enter an exact PC name to search that PC, or leave it blank to search all PCs. Check the date boxes to limit the search. Results show the PC, scan time, recorded console user, PID, and executable path. Select a result to read the full command line and see the audit run it came from.
 
 Each result is a sighting in an existing `Processes.csv`. The original script samples running processes and records the console user. Launch events, launch times, and process owners require separate logging.

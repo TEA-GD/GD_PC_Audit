@@ -4,6 +4,7 @@ internal sealed class ProcessAnalyzerForm : Form
 {
     private readonly TextBox root = new() { ReadOnly = true, Dock = DockStyle.Fill, AccessibleName = "Audit folder" };
     private readonly TextBox processName = new() { Width = 190, PlaceholderText = "example.exe", AccessibleName = "Process name" };
+    private readonly TextBox computerName = new() { Width = 128, PlaceholderText = "All PCs", AccessibleName = "PC name, optional" };
     private readonly DateTimePicker fromDate = new() { Format = DateTimePickerFormat.Short, ShowCheckBox = true, Checked = false, Width = 122, AccessibleName = "From date" };
     private readonly DateTimePicker toDate = new() { Format = DateTimePickerFormat.Short, ShowCheckBox = true, Checked = false, Width = 122, AccessibleName = "Through date" };
     private readonly Button browse = new() { Text = "Choose audit folder", AutoSize = true, Dock = DockStyle.Fill };
@@ -51,6 +52,8 @@ internal sealed class ProcessAnalyzerForm : Form
         var fields = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true };
         fields.Controls.Add(new Label { Text = "Process name", AutoSize = true, Margin = new Padding(3, 7, 3, 0) });
         fields.Controls.Add(processName);
+        fields.Controls.Add(new Label { Text = "PC name", AutoSize = true, Margin = new Padding(8, 7, 3, 0) });
+        fields.Controls.Add(computerName);
         fields.Controls.Add(new Label { Text = "From", AutoSize = true, Margin = new Padding(8, 7, 3, 0) });
         fields.Controls.Add(fromDate);
         fields.Controls.Add(new Label { Text = "Through", AutoSize = true, Margin = new Padding(8, 7, 3, 0) });
@@ -128,8 +131,10 @@ internal sealed class ProcessAnalyzerForm : Form
 
         var directory = root.Text;
         var name = processName.Text.Trim();
+        var pc = computerName.Text.Trim();
         browse.Enabled = false;
         processName.Enabled = false;
+        computerName.Enabled = false;
         fromDate.Enabled = false;
         toDate.Enabled = false;
         UpdateSearchButton();
@@ -139,7 +144,7 @@ internal sealed class ProcessAnalyzerForm : Form
 
         try
         {
-            var result = await Task.Run(() => ProcessSearch.Find(new AuditHistory(directory), name, from, to));
+            var result = await Task.Run(() => ProcessSearch.Find(new AuditHistory(directory), name, from, to, pc));
             if (IsDisposed)
                 return;
 
@@ -147,7 +152,8 @@ internal sealed class ProcessAnalyzerForm : Form
             skippedFiles = result.SkippedFiles;
             skipped.Visible = skippedFiles.Count > 0;
             var pcs = result.Hits.Select(hit => hit.Scan.Computer.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count();
-            status.Text = $"{result.Hits.Count:N0} sightings on {pcs:N0} PCs  •  {result.ReadInventories:N0} inventories read  •  {result.MissingInventories:N0} missing";
+            var scope = pc.Length > 0 ? $"{pc}  •  " : "";
+            status.Text = $"{scope}{result.Hits.Count:N0} sightings on {pcs:N0} PCs  •  {result.ReadInventories:N0} inventories read  •  {result.MissingInventories:N0} missing";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
@@ -160,6 +166,7 @@ internal sealed class ProcessAnalyzerForm : Form
             {
                 browse.Enabled = true;
                 processName.Enabled = true;
+                computerName.Enabled = true;
                 fromDate.Enabled = true;
                 toDate.Enabled = true;
                 UpdateSearchButton();

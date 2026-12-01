@@ -10,17 +10,19 @@ internal sealed record ProcessSearchResult(List<ProcessHit> Hits, int ReadInvent
 
 internal static class ProcessSearch
 {
-    public static ProcessSearchResult Find(AuditHistory history, string name, DateTime? from, DateTime? to)
+    public static ProcessSearchResult Find(AuditHistory history, string name, DateTime? from, DateTime? to,
+        string? computerName = null)
     {
         var hits = new List<ProcessHit>();
         var skipped = new List<string>(history.SkippedReports);
         int read = 0, missing = 0;
         var query = Normalize(name);
-        var scans = history.Computers.Values.SelectMany(scans => scans)
-            .OrderByDescending(scan => scan.Time)
-            .ThenBy(scan => scan.Computer.Name, StringComparer.OrdinalIgnoreCase);
+        IEnumerable<ScanObservation> scans = string.IsNullOrWhiteSpace(computerName)
+            ? history.Computers.Values.SelectMany(computerScans => computerScans)
+            : history.Computers.GetValueOrDefault(computerName.Trim()) ?? [];
 
-        foreach (var scan in scans)
+        foreach (var scan in scans.OrderByDescending(scan => scan.Time)
+                     .ThenBy(scan => scan.Computer.Name, StringComparer.OrdinalIgnoreCase))
         {
             if (from is { } start && scan.Time.Date < start.Date ||
                 to is { } end && scan.Time.Date > end.Date)
