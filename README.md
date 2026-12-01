@@ -23,3 +23,9 @@ Select a PC to see its recorded online and offline scans. Each point opens a sca
 The timeline uses the original timestamped audit folder name, or the PC's `CheckTime` when the folder has been renamed. Changes are observed between snapshots. Missing folder inventories are skipped for folder comparisons.
 
 **User at selected scan** shows the account from that scan's `ActiveUser` field. **Users across loaded scans** lists distinct accounts recorded for the PC across the loaded reports, preserving local and domain account prefixes. The original script captures the console user at scan time, so this history covers recorded snapshots.
+
+## Find where a process was running
+
+Open **Process Analyzer**, choose the parent audit folder, and enter a process name such as `notepad.exe` or `notepad`. Check the date boxes to limit the search. Results show the PC, scan time, recorded console user, PID, and executable path. Select a result to read the full command line and see the audit run it came from.
+
+Each result is a sighting in an existing `Processes.csv`. The original script samples running processes and records the console user. Launch events, launch times, and process owners require separate logging.

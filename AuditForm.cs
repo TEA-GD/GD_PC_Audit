@@ -45,7 +45,14 @@ internal sealed class AuditForm : Form
                 }
             }
         };
-        var toolbar = new ToolStrip(open, history) { GripStyle = ToolStripGripStyle.Hidden };
+        var analyzer = new ToolStripButton("Process Analyzer");
+        analyzer.Click += (_, _) =>
+        {
+            using var window = new ProcessAnalyzerForm(
+                report is null ? null : Path.GetDirectoryName(report.DirectoryPath));
+            window.ShowDialog(this);
+        };
+        var toolbar = new ToolStrip(open, history, analyzer) { GripStyle = ToolStripGripStyle.Hidden };
         var footer = new StatusStrip();
         footer.Items.Add(status);
 
